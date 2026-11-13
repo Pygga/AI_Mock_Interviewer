@@ -7,6 +7,9 @@ models/
 *.log
 logs/
 
+# Векторная база ChromaDB (генерируется автоматически из knowledge_base.json)
+chroma_db/
+
 # Python
 __pycache__/
 *.pyc

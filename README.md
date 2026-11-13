@@ -1,4 +1,4 @@
-# AI Mock Interviewer 🎓🤖
+# AI Mock Interviewer
 
 Агентный тренажер технических собеседований для Python-разработчиков.  
 
@@ -34,20 +34,37 @@
 
 ---
 
+## 📌 Архитектура ДЗ №5 (Модуль 06)
+
+* **RAG (Retrieval-Augmented Generation):** Локальная векторная база знаний на базе `ChromaDB` и модели эмбеддингов `SentenceTransformers ('all-MiniLM-L6-v2')`, наполняемая из `knowledge_base.json`.
+* **Query Expansion (Расширение запроса):** Шаг на базе LLM (`expand_query`), обогащающий ввод кандидата ключевыми техническими понятиями и синонимами перед векторным поиском в ChromaDB.
+* **Двусторонний цикл RAG:**
+  * **RAG-Evaluator:** Сопоставление ответов кандидата с эталонным контекстом базы знаний и рубрикой оценивания для исключения галлюцинаций модели и объективного скоринга.
+  * **RAG-Consultant:** Режим технической консультации («А как правильно?», «Объясни подробнее») со строгим ответом по материалам базы знаний.
+* **Интеграция:** Сохранение многоуровневой памяти в `memory_v5.json`, AST-проверка кода через `@tool` и визуализация сервисной ячейки `CustomServiceOutputCell`.
+* **Отчет:** `LAB_05_CONCLUSIONS.md`.
+
+---
+
 ## 🛠️ Структура проекта
 
 ```text
 AI_Mock_Interviewer/
 ├── models/                    # Локальные GGUF-модели (в .gitignore)
+├── chroma_db/                 # Персистентное хранилище векторной базы ChromaDB
+├── knowledge_base.json        # [ДЗ-5] Эталонная база технических знаний и критериев оценки RAG
 ├── interview_agent.py         # [ДЗ-1] Консольный агент на чистом Python (ручной парсинг tools)
 ├── interview_agent_v2.py      # [ДЗ-2] Агент на LangChain LCEL с памятью фактов и Custom CELL
 ├── memory.json                # [ДЗ-2] Файл персистентной памяти фактов кандидата
 ├── interview_agent_v3.py      # [ДЗ-3] Агент с Window+Summary памятью, RunnableBranch и @tool
 ├── memory_v3.json             # [ДЗ-3] Гибридная память (уровень знаний, окно k=2, сводка, банк тем)
+├── interview_agent_v5.py      # [ДЗ-5] Агент с RAG (ChromaDB + SentenceTransformers), Query Expansion и консультацией
+├── memory_v5.json             # [ДЗ-5] Состояние диалога и адаптивный уровень с поддержкой RAG
 ├── LAB_01_CONCLUSIONS.md      # Итоговый отчет и сравнение моделей по ДЗ-1
 ├── LAB_02_CONCLUSIONS.md      # Итоговый отчет по архитектуре и тестам ДЗ-2
 ├── LAB_03_CONCLUSIONS.md      # Итоговый отчет по ветвлению, памяти и инструментам ДЗ-3
-├── .gitignore                 # Игнорирование весов моделей и логов
+├── LAB_05_CONCLUSIONS.md      # Итоговый отчет по RAG, Query Expansion и ChromaDB ДЗ-5
+├── .gitignore                 # Игнорирование весов моделей, логов и .venv
 └── README.md                  # Документация проекта
 ```
 
@@ -70,12 +87,22 @@ llama-server -m models/Llama-3.2-3b-instruct-q4_k_m.gguf -ngl 99 -c 4096 --port 
 ```
 
 ### 3. Запуск агента-интервьюера (Терминал 2)
+
 ```bash
-# Прогон на модели Qwen:
+# Лабораторная 1 (Консольный агент на чистом Python):
 python3 interview_agent.py qwen
 
-# Прогон на модели Llama:
-python3 interview_agent.py llama
+# Лабораторная 2 (LangChain LCEL + память в файле memory.json):
+python3 interview_agent_v2.py
+
+# Лабораторная 3 (Гибридная память, RunnableBranch и @tool):
+python3 interview_agent_v3.py
+python3 interview_agent_v3.py --demo
+
+# Лабораторная 5 (RAG на ChromaDB, Query Expansion и консультация):
+source .venv/bin/activate
+python3 interview_agent_v5.py
+python3 interview_agent_v5.py --demo
 ```
 
 ---
