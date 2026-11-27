@@ -46,13 +46,23 @@
 
 ---
 
+## 📌 Архитектура ДЗ №6 (Модуль 07)
+
+* **Оркестрация на LangGraph (`StateGraph`):** Вся логика ЛР 5 (выбор вопроса, ввод ответа, классификация, `Query Expansion`, `RAG`, ветвление оценки/консультации и обновление памяти) перенесена в циклический граф состояний `InterviewState`.
+* **Инструмент в графе (`ToolNode`):** AST-проверка присланного Python-кода вынесена в стандартный узел `ToolNode([check_python_syntax])` с условным переходом `route_after_classify` и редьюсером `add_messages`.
+* **Два цикла возврата и checkpointer:** Компиляция с `InMemorySaver` и условными рёбрами `next_question` (переход к следующему вопросу) и `retry_same` (повторный ответ после RAG-консультации или подсказки).
+* **Визуализация и режимы:** Поддержка `--graph` (Mermaid / ASCII / PNG), `--demo` и интерактивного режима с сохранением фактов в `memory_v6.json`.
+* **Отчет:** `LAB_06_CONCLUSIONS.md`.
+
+---
+
 ## 🛠️ Структура проекта
 
 ```text
 AI_Mock_Interviewer/
 ├── models/                    # Локальные GGUF-модели (в .gitignore)
 ├── chroma_db/                 # Персистентное хранилище векторной базы ChromaDB
-├── knowledge_base.json        # [ДЗ-5] Эталонная база технических знаний и критериев оценки RAG
+├── knowledge_base.json        # [ДЗ-5/6] Эталонная база технических знаний и критериев оценки RAG
 ├── interview_agent.py         # [ДЗ-1] Консольный агент на чистом Python (ручной парсинг tools)
 ├── interview_agent_v2.py      # [ДЗ-2] Агент на LangChain LCEL с памятью фактов и Custom CELL
 ├── memory.json                # [ДЗ-2] Файл персистентной памяти фактов кандидата
@@ -60,10 +70,13 @@ AI_Mock_Interviewer/
 ├── memory_v3.json             # [ДЗ-3] Гибридная память (уровень знаний, окно k=2, сводка, банк тем)
 ├── interview_agent_v5.py      # [ДЗ-5] Агент с RAG (ChromaDB + SentenceTransformers), Query Expansion и консультацией
 ├── memory_v5.json             # [ДЗ-5] Состояние диалога и адаптивный уровень с поддержкой RAG
+├── interview_agent_v6.py      # [ДЗ-6] Циклический LangGraph StateGraph (RAG + ToolNode + InMemorySaver)
+├── memory_v6.json             # [ДЗ-6] Состояние диалога и банк вопросов для LangGraph-агента
 ├── LAB_01_CONCLUSIONS.md      # Итоговый отчет и сравнение моделей по ДЗ-1
 ├── LAB_02_CONCLUSIONS.md      # Итоговый отчет по архитектуре и тестам ДЗ-2
 ├── LAB_03_CONCLUSIONS.md      # Итоговый отчет по ветвлению, памяти и инструментам ДЗ-3
 ├── LAB_05_CONCLUSIONS.md      # Итоговый отчет по RAG, Query Expansion и ChromaDB ДЗ-5
+├── LAB_06_CONCLUSIONS.md      # Итоговый отчет по переносу архитектуры на LangGraph ДЗ-6
 ├── .gitignore                 # Игнорирование весов моделей, логов и .venv
 └── README.md                  # Документация проекта
 ```
@@ -103,6 +116,12 @@ python3 interview_agent_v3.py --demo
 source .venv/bin/activate
 python3 interview_agent_v5.py
 python3 interview_agent_v5.py --demo
+
+# Лабораторная 6 (LangGraph StateGraph + RAG + ToolNode + InMemorySaver):
+source .venv/bin/activate
+python3 interview_agent_v6.py --graph
+python3 interview_agent_v6.py --demo
+python3 interview_agent_v6.py
 ```
 
 ---

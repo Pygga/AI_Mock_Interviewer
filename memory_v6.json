@@ -1,0 +1,77 @@
+{
+  "candidate": {
+    "name": "Виктор",
+    "target_role": "Python Developer",
+    "current_level": "middle",
+    "skills": ["Python", "SQL", "Алгоритмы", "FastAPI", "Asyncio", "RAG", "LangGraph"]
+  },
+  "memory_layers": {
+    "window_k": 2,
+    "window_buffer": [],
+    "dialogue_summary": "Собеседование начинается. Кандидат Виктор претендует на позицию Python Developer (уровень middle). Цикл вопросов-ответов перенесен в LangGraph StateGraph с интеграцией RAG."
+  },
+  "completed_questions": {},
+  "question_bank": {
+    "junior": [
+      {
+        "id": "jun_py_list_tuple",
+        "topic": "Python Core",
+        "level": "junior",
+        "question": "В чем ключевые различия между list и tuple в Python? В каких случаях кортеж может быть ключом словаря (dict), а когда нет?",
+        "hint": "Подумайте про изменяемость (mutability), хешируемость (hashable) и вложенные изменяемые элементы."
+      },
+      {
+        "id": "jun_sql_joins",
+        "topic": "Базы данных / SQL",
+        "level": "junior",
+        "question": "Чем отличается INNER JOIN от LEFT JOIN в SQL? Приведите пример, когда в строках правой таблицы появятся NULL-значения.",
+        "hint": "Вспомните, как обрабатываются несовпадающие строки левой таблицы при LEFT JOIN."
+      }
+    ],
+    "middle": [
+      {
+        "id": "mid_gil_threading",
+        "topic": "Python Core",
+        "level": "middle",
+        "question": "Как устроен GIL (Global Interpreter Lock) в CPython? В каких задачах он становится узким местом, а когда не мешает производительности?",
+        "hint": "Разделите задачи на CPU-bound и I/O-bound, вспомните про Reference Counting."
+      },
+      {
+        "id": "mid_sql_indexes_like",
+        "topic": "Базы данных / SQL",
+        "level": "middle",
+        "question": "В чем разница между WHERE и HAVING в SQL? Почему условие LIKE '%abc' не может эффективно использовать стандартный B-Tree индекс?",
+        "hint": "WHERE фильтрует до агрегации, а B-Tree упорядочивает строки слева направо."
+      },
+      {
+        "id": "mid_orm_n_plus_one",
+        "topic": "Архитектура и ORM",
+        "level": "middle",
+        "question": "Что такое проблема N+1 запросов при работе с ORM и какими методами (например, в Django ORM или SQLAlchemy) она решается?",
+        "hint": "Вспомните разницу между жадной загрузкой через JOIN (select_related) и отдельным запросом с WHERE IN (prefetch_related)."
+      }
+    ],
+    "senior": [
+      {
+        "id": "sen_asyncio_event_loop",
+        "topic": "Асинхронность / Asyncio",
+        "level": "senior",
+        "question": "Как внутри устроен Event Loop в asyncio? Что произойдет, если внутри async-корутины вызвать синхронный blocking-код (например, requests.get или time.sleep), и как правильно изолировать такие вызовы?",
+        "hint": "Подумайте про кооперативную многозадачность, системные вызовы epoll/kqueue и изоляцию через asyncio.to_thread / loop.run_in_executor."
+      },
+      {
+        "id": "sen_distributed_saga_outbox",
+        "topic": "Highload & Микросервисы",
+        "level": "senior",
+        "question": "Как обеспечить согласованность данных между микросервисами и брокером сообщений (Kafka/RabbitMQ) без использования тяжелых 2PC-транзакций?",
+        "hint": "Вспомните паттерн Transactional Outbox (с CDC/Debezium) и паттерн Saga с компенсирующими транзакциями."
+      }
+    ]
+  },
+  "session_meta": {
+    "last_updated": null,
+    "total_turns": 0,
+    "rag_enabled": true,
+    "langgraph_enabled": true
+  }
+}
