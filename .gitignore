@@ -16,8 +16,11 @@ __pycache__/
 *.pyo
 .env
 .venv/
+.venv_langflow/
 env/
 venv/
+langflow_data/
+*.db
 
 # macOS
 .DS_Store

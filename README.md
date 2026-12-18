@@ -56,29 +56,55 @@
 
 ---
 
+## 📌 Архитектура ДЗ №7 (Модули 08–11: LangFlow + FastMCP)
+
+* **FastMCP-сервер (`mcp_interview_server.py`):** Выделенный сервер инструментов предыдущих работ (вопросы, подсказки, AST-проверка кода, запись оценок и фактов) по стандарту **Streamable HTTP** (`http://127.0.0.1:9000/mcp`).
+* **Поток LangFlow 1.14.1 (`langflow_interview_agent.json`):**
+  * **Knowledge (RAG):** `File` (`knowledge_docs/interview_knowledge_base.txt`) $\to$ `SplitText` $\to$ `Knowledge (Ingest / Retrieve)`.
+  * **Memory с LLM-предобработкой:** Извлечение технических фактов LLM перед `Memory (Store / Retrieve)` и поддержка `MemoryBase` (`/api/v1/memories/`).
+  * **If-Else (`ConditionalRouter`):** Маршрутизация между RAG-консультацией (`CONSULT`) и агентом оценки с `MCPTools` (`EVAL`).
+  * **Batch Run (`BatchLLM`):** Пакетная оценка ответов из `batch_answers.csv` (исходник — `batch_answers.json`) через `TypeConverter (Table)` и `BatchRunComponent`.
+* **Локальный шлюз и запуск:** Единый OpenAI-совместимый шлюз `local_openai_gateway.py` (`:8081`, объединяющий `llama-server :8080` и локальные эмбеддинги `all-MiniLM-L6-v2`) и скрипт `start_langflow.sh` с настройками локального доступа в LangFlow 1.14.1.
+* **Отчет:** `LAB_07_CONCLUSIONS.md`.
+
+---
+
 ## 🛠️ Структура проекта
 
 ```text
 AI_Mock_Interviewer/
-├── models/                    # Локальные GGUF-модели (в .gitignore)
-├── chroma_db/                 # Персистентное хранилище векторной базы ChromaDB
-├── knowledge_base.json        # [ДЗ-5/6] Эталонная база технических знаний и критериев оценки RAG
-├── interview_agent.py         # [ДЗ-1] Консольный агент на чистом Python (ручной парсинг tools)
-├── interview_agent_v2.py      # [ДЗ-2] Агент на LangChain LCEL с памятью фактов и Custom CELL
-├── memory.json                # [ДЗ-2] Файл персистентной памяти фактов кандидата
-├── interview_agent_v3.py      # [ДЗ-3] Агент с Window+Summary памятью, RunnableBranch и @tool
-├── memory_v3.json             # [ДЗ-3] Гибридная память (уровень знаний, окно k=2, сводка, банк тем)
-├── interview_agent_v5.py      # [ДЗ-5] Агент с RAG (ChromaDB + SentenceTransformers), Query Expansion и консультацией
-├── memory_v5.json             # [ДЗ-5] Состояние диалога и адаптивный уровень с поддержкой RAG
-├── interview_agent_v6.py      # [ДЗ-6] Циклический LangGraph StateGraph (RAG + ToolNode + InMemorySaver)
-├── memory_v6.json             # [ДЗ-6] Состояние диалога и банк вопросов для LangGraph-агента
-├── LAB_01_CONCLUSIONS.md      # Итоговый отчет и сравнение моделей по ДЗ-1
-├── LAB_02_CONCLUSIONS.md      # Итоговый отчет по архитектуре и тестам ДЗ-2
-├── LAB_03_CONCLUSIONS.md      # Итоговый отчет по ветвлению, памяти и инструментам ДЗ-3
-├── LAB_05_CONCLUSIONS.md      # Итоговый отчет по RAG, Query Expansion и ChromaDB ДЗ-5
-├── LAB_06_CONCLUSIONS.md      # Итоговый отчет по переносу архитектуры на LangGraph ДЗ-6
-├── .gitignore                 # Игнорирование весов моделей, логов и .venv
-└── README.md                  # Документация проекта
+├── models/                                      # Локальные GGUF-модели (в .gitignore)
+├── chroma_db/                                   # Векторная база ChromaDB (генерируется автоматически)
+├── knowledge_docs/interview_knowledge_base.txt  # [ДЗ-7] Документы базы знаний для LangFlow Knowledge
+├── knowledge_base.json                          # [ДЗ-5/6] Эталонная база знаний и рубрик оценки RAG
+├── batch_answers.csv                            # [ДЗ-7] Табличный набор ответов для Batch Run (Table)
+├── batch_answers.json                           # [ДЗ-7] Исходный JSON-набор ответов для Batch Run
+├── interview_agent.py                           # [ДЗ-1] Консольный агент на чистом Python
+├── interview_agent_v2.py                        # [ДЗ-2] Агент на LangChain LCEL с памятью и Custom CELL
+├── memory.json                                  # [ДЗ-2] Память фактов кандидата
+├── interview_agent_v3.py                        # [ДЗ-3] Агент с Window+Summary памятью, RunnableBranch и @tool
+├── memory_v3.json                               # [ДЗ-3] Гибридная память (уровень, окно k=2, сводка)
+├── interview_agent_v5.py                        # [ДЗ-5] Агент с RAG (ChromaDB + Query Expansion)
+├── memory_v5.json                               # [ДЗ-5] Состояние диалога с поддержкой RAG
+├── interview_agent_v6.py                        # [ДЗ-6] Циклический LangGraph StateGraph + ToolNode
+├── memory_v6.json                               # [ДЗ-6] Состояние и банк вопросов для LangGraph
+├── local_openai_gateway.py                      # [ДЗ-7] Локальный шлюз LLM (:8080) + Embeddings (:8081)
+├── start_langflow.sh                            # [ДЗ-7] Запуск LangFlow 1.14.1 с флагами локального контура
+├── mcp_interview_server.py                      # [ДЗ-7] FastMCP-сервер инструментов (Streamable HTTP :9000)
+├── test_mcp_client.py                           # [ДЗ-7] Клиент проверки FastMCP-сервера
+├── build_langflow_json.py                       # [ДЗ-7] Генератор потока для LangFlow 1.14.1
+├── langflow_interview_agent.json                # [ДЗ-7] Поток LangFlow (RAG, Memory, If-Else, Batch, MCP)
+├── run_flow_v7.py                               # [ДЗ-7] Импорт и запуск потока через REST API LangFlow
+├── setup_langflow_memory.py                     # [ДЗ-7] Настройка Memory Base с LLM-предобработкой
+├── memory_v7.json                               # [ДЗ-7] Память фактов и вопросов для FastMCP
+├── LAB_01_CONCLUSIONS.md                        # Отчет по ДЗ-1
+├── LAB_02_CONCLUSIONS.md                        # Отчет по ДЗ-2
+├── LAB_03_CONCLUSIONS.md                        # Отчет по ДЗ-3
+├── LAB_05_CONCLUSIONS.md                        # Отчет по ДЗ-5
+├── LAB_06_CONCLUSIONS.md                        # Отчет по ДЗ-6
+├── LAB_07_CONCLUSIONS.md                        # Отчет по ДЗ-7 (LangFlow + FastMCP)
+├── .gitignore                                   # Игнорирование весов моделей, логов, .venv и .venv_langflow
+└── README.md                                    # Документация проекта
 ```
 
 ---
@@ -122,6 +148,21 @@ source .venv/bin/activate
 python3 interview_agent_v6.py --graph
 python3 interview_agent_v6.py --demo
 python3 interview_agent_v6.py
+
+# Лабораторная 7 (LangFlow 1.14.1 + FastMCP Server):
+# 1) Локальный шлюз LLM + Embeddings (порт 8081, в отдельном терминале):
+.venv/bin/python3 local_openai_gateway.py
+# 2) FastMCP-сервер (в отдельном терминале):
+.venv_langflow/bin/python mcp_interview_server.py --port 9000
+# 3) Проверка FastMCP:
+.venv_langflow/bin/python test_mcp_client.py
+# 4) LangFlow с локальным шлюзом (в отдельном терминале):
+./start_langflow.sh
+# 5) Импорт потока, настройка Memory Base, демо-запуск и Batch Run:
+.venv_langflow/bin/python run_flow_v7.py --import
+.venv_langflow/bin/python setup_langflow_memory.py --flow-id <UUID_ПОТОКА>
+.venv_langflow/bin/python run_flow_v7.py --demo
+.venv_langflow/bin/python run_flow_v7.py --batch
 ```
 
 ---
